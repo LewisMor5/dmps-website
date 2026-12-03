@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* Mobile menu */
   const toggle = document.querySelector(".menu-toggle");
-  const links = document.querySelector(".nav-links");
+  const links = document.querySelector(".menu");
   if (toggle && links) {
     toggle.addEventListener("click", () => {
       const open = links.classList.toggle("open");
@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* Header shadow on scroll */
-  const header = document.querySelector(".site-header");
+  const header = document.querySelector(".top");
   const onScroll = () => header && header.classList.toggle("scrolled", window.scrollY > 10);
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -71,7 +71,7 @@ function sortedPosts() {
 function postCard(p) {
   return `
     <a class="post-card reveal" href="post.html?p=${encodeURIComponent(p.slug)}">
-      <div class="thumb"><img src="${p.image}" alt="" loading="lazy"></div>
+      <div class="thumb${p.fit === "contain" ? " contain" : ""}"><img src="${p.image}" alt="" loading="lazy"></div>
       <div class="body">
         <time datetime="${p.date}">${formatDate(p.date)} · ${p.category}</time>
         <h3>${p.title}</h3>
@@ -127,9 +127,9 @@ function renderSinglePost() {
 
   if (i === -1) {
     el.innerHTML = `
-      <div class="container narrow post-header">
+      <div class="wrap read post-header">
         <h1>Post not found</h1>
-        <p>Sorry, we couldn't find that article. <a href="blog.html">Browse all posts</a>.</p>
+        <p>Sorry, I couldn’t find that post. <a href="blog.html">Browse all posts</a>.</p>
       </div>`;
     return;
   }
@@ -145,15 +145,14 @@ function renderSinglePost() {
   const text = encodeURIComponent(p.title);
 
   el.innerHTML = `
-    <header class="container narrow post-header">
-      <a href="blog.html" class="text-muted">← All posts</a>
-      <p class="mt-2" style="margin-bottom:0"><time datetime="${p.date}">${formatDate(p.date)}</time> · ${p.category}</p>
-      <h1>${p.title}</h1>
-    </header>
-    <div class="container">
-      <figure class="post-cover" style="margin-top:0"><img src="${p.image}" alt=""></figure>
-    </div>
-    <div class="container narrow post-content">
+    <div class="wrap read">
+      <header class="post-header">
+        <a href="blog.html" class="back">← All posts</a>
+        <p class="small" style="margin:1.4rem 0 0"><time datetime="${p.date}">${formatDate(p.date)}</time> · ${p.category}</p>
+        <h1>${p.title}</h1>
+      </header>
+      <figure class="post-cover${p.fit === "contain" ? " contain" : ""}"><img src="${p.image}" alt=""></figure>
+      <div class="post-content">
       ${p.body}
       <div class="share">
         <span>Share:</span>
@@ -168,9 +167,10 @@ function renderSinglePost() {
         </a>
       </div>
       <nav class="post-nav" aria-label="More posts">
-        ${older ? `<a class="btn btn-ghost" href="post.html?p=${older.slug}">← ${older.title}</a>` : "<span></span>"}
-        ${newer ? `<a class="btn btn-ghost" href="post.html?p=${newer.slug}">${newer.title} →</a>` : ""}
+        ${older ? `<a href="post.html?p=${older.slug}">← ${older.title}</a>` : "<span></span>"}
+        ${newer ? `<a href="post.html?p=${newer.slug}" style="text-align:right">${newer.title} →</a>` : ""}
       </nav>
+      </div>
     </div>`;
 }
 
@@ -223,10 +223,10 @@ function setupContactForm() {
       });
       if (!res.ok) throw new Error();
       form.reset();
-      status.textContent = "Thank you – your message has been sent. Debbie will be in touch soon.";
+      status.textContent = "Thank you. Your message has been sent, and I’ll be in touch soon.";
       status.classList.add("ok");
     } catch {
-      status.innerHTML = `Sorry, something went wrong. Please email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> directly.`;
+      status.innerHTML = `Sorry, something went wrong. Please email me at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> instead.`;
       status.classList.add("err");
     } finally {
       btn.disabled = false;
